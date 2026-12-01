@@ -106,12 +106,6 @@ app.post('/api/backup/database',auth,async(req,res)=>{try{const events=await lis
 app.get('/api/system/status',auth,(req,res)=>res.json({online:true,database:'Supabase PostgreSQL',storage:STORAGE_BUCKET,node:process.version,vercel:true}));
 app.get('/register.html',(req,res)=>res.sendFile(path.join(process.cwd(),'public','register.html')));
 
-if (require.main === module) {
-  const PORT = process.env.PORT || 3000;
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Lucky Draw API running on port ${PORT}`);
-  });
-}
 
 if (require.main === module) {   const PORT = process.env.PORT || 3000;    app.listen(PORT, '0.0.0.0', () => {     console.log(`Lucky Draw API running on port ${PORT}`);   }); }  module.exports = app;
