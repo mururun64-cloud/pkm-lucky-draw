@@ -51,11 +51,18 @@ create table if not exists participants (
 );
 
 
--- Name and Contact Number are optional. Only NRIC is mandatory and unique per event.
-alter table participants alter column full_name drop not null;
-alter table participants alter column name_key drop not null;
-alter table participants alter column contact drop not null;
-alter table participants alter column contact_key drop not null;
+-- All participant registration fields are compulsory.
+-- Preserve historical rows that were created when name/contact were optional.
+update participants set full_name='LEGACY REGISTRATION' where full_name is null or btrim(full_name)='';
+update participants set name_key='LEGACY-' || id::text where name_key is null or btrim(name_key)='';
+update participants set contact='NOT PROVIDED' where contact is null or btrim(contact)='';
+update participants set contact_key='LEGACY-' || id::text where contact_key is null or btrim(contact_key)='';
+alter table participants alter column full_name set not null;
+alter table participants alter column name_key set not null;
+alter table participants alter column nric set not null;
+alter table participants alter column nric_key set not null;
+alter table participants alter column contact set not null;
+alter table participants alter column contact_key set not null;
 
 create unique index if not exists ux_participant_registration on participants(event_id, registration_no);
 drop index if exists ux_participant_name;
