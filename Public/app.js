@@ -243,7 +243,6 @@ async function drawScreen(id,autoSpin=false){
             <div class="wheel" id="wheel"></div>
           </div>
           <div id="rolling" class="rolling">READY</div>
-          <div id="winner-nric" class="winner-nric"></div>
           <div id="draw-status" class="draw-status">${eligible.length?`Eligible participants: <b>${eligible.length}</b>`:'No eligible participants remain.'}</div>
         </div>
 
@@ -258,7 +257,7 @@ async function drawScreen(id,autoSpin=false){
           <div class="prize-description">${esc(activePrize.description||'Prize for this lucky draw.')}</div>
           <div class="draw-divider"></div>
           <div class="winner-caption">WINNER</div>
-          <div class="winner-card"><div id="winner-name" class="winner-name">READY TO SPIN</div></div>
+          <div class="winner-card"><div id="winner-name" class="winner-name">READY TO SPIN</div><div id="winner-nric" class="winner-nric"></div></div>
           <div class="draw-controls">
             <button id="spin" class="btn gold draw-spin" ${eligible.length?'':'disabled'}>🎡 SPIN WHEEL</button>
             <button id="remove-spin" class="btn danger draw-action" style="display:none">REMOVE NAME &amp; SPIN AGAIN</button>
@@ -327,11 +326,11 @@ async function drawScreen(id,autoSpin=false){
     const pendingParticipant=data.participants.find(p=>p.id===pending.participant_id);
     const pendingPrize=data.prizes.find(p=>p.id===pending.prize_id);
     spin.disabled=true;
-    rolling.textContent=pendingParticipant?.fullName||'WINNER SELECTED';
-    winnerName.textContent=pendingParticipant?.fullName||'WINNER SELECTED';
-    document.getElementById('winner-nric').textContent=pendingParticipant?`NRIC: XXXX${pendingParticipant.nric.slice(-4)}`:'';
+    rolling.textContent=pendingParticipant?.fullName||'';
+    winnerName.textContent=pendingParticipant?.fullName||'';
+    document.getElementById('winner-nric').textContent=pendingParticipant?.nricLast6?'XXXXXX'+pendingParticipant.nricLast6:'';
     document.getElementById('winner-prize').textContent=pendingPrize?.name||'';
-    status.innerHTML=`🏆 <b>Winner selected.</b> Choose an action below, or collect the prize to continue.`;
+    status.innerHTML=`Choose an action below, or collect the prize to continue.`;
     pendingDrawId=pending.id;
     showWinnerActions();
   }
@@ -359,11 +358,11 @@ async function drawScreen(id,autoSpin=false){
       wheel.classList.add('spinning');
       setTimeout(()=>{
         wheel.classList.remove('spinning');
-        rolling.textContent=w.fullName || 'WINNER SELECTED';
-        winnerName.textContent=w.fullName || 'WINNER SELECTED';
-        document.getElementById('winner-nric').textContent=w.nricLast4 ? 'NRIC: XXXX'+w.nricLast4 : '';
+        rolling.textContent=w.fullName || '';
+        winnerName.textContent=w.fullName || '';
+        document.getElementById('winner-nric').textContent=w.nricLast6 ? 'XXXXXX'+w.nricLast6 : '';
         document.getElementById('winner-prize').textContent=w.prizeName || w.name || activePrize.name;
-        status.innerHTML=`🏆 <b>Winner selected.</b> Remove the name, spin again, or collect the prize.`;
+        status.innerHTML=`Remove the name, spin again, or collect the prize.`;
         showWinnerActions();
         celebrate(w.fullName || 'Winner');
         spinning=false;
